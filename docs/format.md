@@ -41,3 +41,17 @@ Records may arrive in any order and may be duplicated; the first valid piece for
 ## Cost
 
 One record is one transaction, and the fee does not depend on the content, so the cost of keeping a model is linear in its size: `pieces + ceil(pieces * 32 / 704) + 1` transactions.
+
+## Kept lines
+
+A line Farwel wrote can stay in the ledger. Any wallet signs one transaction with two instructions: a transfer of 0 lamports to the lines address, and a memo carrying the line.
+
+```
+fwl1:L:{"q":"<words given>","s":<slot>,"b":"<blockhash>","t":80,"p":90,"n":48,"o":"<receipt>"}
+```
+
+- Lines address: `DPYWBhGkTcYaxtKM7FRaHkuoJKtCHzMtxgVFGjUKeWnH`, the base58 of `sha256("farwel-415:lines")`. Nobody holds a key for it.
+- `o` is the first 16 hex characters of the SHA-256 of the tokens written, two bytes each, little endian.
+- Listing the lines address returns every kept line in one request. A reader writes each line again and shows only those whose tokens match `o`.
+- A line seeded by a slot newer than the transaction that carries it is ignored.
+- `scripts/line.mts` keeps the example lines the same way from a key file.

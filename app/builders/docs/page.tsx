@@ -70,6 +70,14 @@ leaf(i) = sha256( u32le(i) || piece bytes )`}</pre>
       <pre>{rerun}</pre>
       <p>The seed is <code>sha256("fwl1:seed:" + fingerprint + ":" + slot + ":" + blockhash + ":" + temp + ":" + topP + ":" + max + ":" + words)</code>. Temperature and top-p are whole percents. Sampling, softmax and every layer run on whole numbers, with the exponential, sigmoid and rotation tables read from the file.</p>
 
+      <h2>Keep a line</h2>
+      <p>A line can stay in the ledger too. Any wallet signs one transaction that sends nothing to the lines address and carries the line as a memo. The only cost is the network fee.</p>
+      <pre>{`fwl1:L:{"q":"<words given>","s":<slot>,"b":"<blockhash>","t":80,"p":90,"n":48,"o":"<receipt>"}`}</pre>
+      <ul>
+        <li><b>Lines address</b> <span className="mono" style={{ wordBreak: 'break-all' }}>DPYWBhGkTcYaxtKM7FRaHkuoJKtCHzMtxgVFGjUKeWnH</span>, the base58 of sha256("farwel-415:lines"). Nobody holds a key for it.</li>
+        <li>Listing that address returns every kept line. The site writes each one again in your tab and shows only those whose tokens match their receipt.</li>
+        <li>A line seeded by a block newer than the one that carries it is ignored.</li>
+      </ul>
       <h2>What to know before you rely on it</h2>
       <ul>
         <li>The pieces live in the <b>ledger</b>, not in account state. An onchain program cannot read them today; a client can. That is why sealing costs fees and no rent.</li>

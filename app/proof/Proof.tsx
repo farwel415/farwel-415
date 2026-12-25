@@ -5,12 +5,14 @@ import { useSearchParams } from 'next/navigation';
 import { useFarwel } from '@/lib/store';
 import { encode, generate, pieceBytes } from '@/lib/engine';
 import { seedFor, tokensHash, proofQuery, readProofQuery, type Line } from '@/lib/format';
-import { fmt, short } from '@/lib/site';
+import { fmt, short, explorerTx } from '@/lib/site';
+import Keep from '@/components/Keep';
 import Try from '@/components/Try';
 import manifest from '@/lib/manifest.json';
 import lines from '@/lib/lines.json';
 
 type Tok = { text: string; state: '' | 'ok' };
+type Shown = Line & { o: string; text: string; sig?: string };
 type Verdict = { kind: 'idle' | 'running' | 'match' | 'differ'; block?: 'ok' | 'bad' | 'unknown'; ms?: number };
 
 // The small key: the same key as the picture, drawn as solid shapes so no line can run past another.
@@ -53,6 +55,8 @@ export default function Proof() {
   const s = useFarwel();
   const sp = useSearchParams();
   const fromLink = useMemo(() => readProofQuery(new URLSearchParams(sp.toString())), [sp]);
+  const [kept, setKept] = useState<Shown[]>([]);
+  const list: Shown[] = kept.length ? kept : lines;
   const current: { line: Line; o: string } = fromLink ?? { line: lines[0], o: lines[0].o };
   const key = proofQuery(current.line, current.o);
   const [toks, setToks] = useState<Tok[]>([]);
@@ -81,6 +85,36 @@ export default function Proof() {
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, s.model]);
+
+  // the lines people kept in the ledger: each one is written again here, and shown only if its tokens match its receipt
+  useEffect(() => {
+    if (!s.model) return;
+    const m = s.model;
+    let live = true;
+    (async () => {
+      let got: { line: Line; o: string; sig: string }[] = [];
+      try { got = (await (await fetch('/api/lines')).json()).lines ?? []; } catch { return; }
+      const out: Shown[] = [];
+      const dec = new TextDecoder();
+      for (const k of got.slice(0, 14)) {
+        await new Promise((r) => setTimeout(r, 30));
+        if (!live) return;
+        const seed = await seedFor(manifest.h, k.line);
+        const toks: number[] = [], bytes: number[] = [];
+        let prev = 0;
+        for (const t of generate(m, encode(m, k.line.q), { temp: k.line.t, topP: k.line.p, max: k.line.n, seed })) {
+          toks.push(t);
+          for (const b of pieceBytes(m, prev, t)) bytes.push(b);
+          prev = t;
+        }
+        if ((await tokensHash(toks)) !== k.o) continue;
+        out.push({ ...k.line, o: k.o, text: dec.decode(new Uint8Array(bytes)), sig: k.sig });
+        if (live) setKept([...out]);
+      }
+    })();
+    return () => { live = false; };
+  }, [s.model]);
+  const record = kept.find((l) => proofQuery(l, l.o) === key)?.sig;
 
   const check = async () => {
     if (!s.model) return;
@@ -148,19 +182,21 @@ export default function Proof() {
             <span>{toks.length} tokens</span>
             <span>receipt <span className="mono">{current.o}</span></span>
             <button className="copy" onClick={copy}>{copied ? 'Copied' : 'Copy the proof link'}</button>
+            {record ? <a className="copy" href={explorerTx(record, 'mainnet-beta')} target="_blank" rel="noreferrer">Kept in the ledger</a> : <Keep key={key} line={current.line} o={current.o} />}
           </div>
         </div>
         <div>
           <h1 style={{ fontSize: 'clamp(28px,3.4vw,36px)' }}>Replay any line</h1>
           <p className="lede" style={{ fontSize: 17 }}>A line is fixed by four things: the model’s fingerprint, the words given, the settings, and one block of the chain. Anyone holding them gets the same tokens.</p>
+          <p className="fine">{kept.length ? 'Lines people kept in the ledger. Each one was written again in this tab before it was shown.' : 'Lines written at the sealing.'}</p>
           <div className="lines">
-            {lines.map((l) => {
+            {list.map((l) => {
               const k = proofQuery(l, l.o);
               return (
-                <Link key={l.slot} href={'/proof?' + k} scroll={false} className={k === key ? 'on' : ''}>
+                <Link key={l.slot + l.o} href={'/proof?' + k} scroll={false} className={k === key ? 'on' : ''}>
                   <KeyMark part={k === key ? (v.kind === 'match' ? 'gold' : 'all') : 'none'} />
                   <span><b>{l.q}{l.text}</b>
-                  <small>Slot {fmt(l.slot)}{k === key && v.kind === 'match' ? ', checked' : ''}</small></span>
+                  <small>Slot {fmt(l.slot)}{kept.length ? ', kept in the ledger' : ''}{k === key && v.kind === 'match' ? ', checked' : ''}</small></span>
                 </Link>
               );
             })}
@@ -170,7 +206,7 @@ export default function Proof() {
 
       <section className="sec" id="try">
         <h2>Write a line</h2>
-        <p>Start a sentence. Farwel takes the newest finalized block as its seed, writes in this tab, and hands you a link that anyone can check.</p>
+        <p>Start a sentence. Farwel takes the newest finalized block as its seed, writes in this tab, and hands you a link that anyone can check. Sign it with your wallet and the line stays in the ledger, listed above for everyone.</p>
         <div style={{ maxWidth: 640 }}><Try initial="The little well was" max={60} /></div>
       </section>
 

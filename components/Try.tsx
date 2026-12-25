@@ -5,6 +5,7 @@ import { useFarwel } from '@/lib/store';
 import { encode, generate, pieceBytes } from '@/lib/engine';
 import { seedFor, tokensHash, proofQuery, type Line } from '@/lib/format';
 import { fmt } from '@/lib/site';
+import Keep from '@/components/Keep';
 import manifest from '@/lib/manifest.json';
 
 export default function Try({ initial = 'Once upon a time', max = 48, big = false }: { initial?: string; max?: number; big?: boolean }) {
@@ -66,7 +67,7 @@ export default function Try({ initial = 'Once upon a time', max = 48, big = fals
       {done && (
         <p className="fine">
           {done.n} tokens, written in your browser from {s.source === 'chain' ? 'the pieces read off the chain' : 'the checked copy'}, seeded by slot {fmt(done.line.slot)}.{' '}
-          <Link href={'/proof?' + proofQuery(done.line, done.o)}>Check this line</Link>
+          <Link href={'/proof?' + proofQuery(done.line, done.o)}>Check this line</Link>{' '}<Keep line={done.line} o={done.o} />
         </p>
       )}
     </div>

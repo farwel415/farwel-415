@@ -108,3 +108,28 @@ export function readProofQuery(u: URLSearchParams): { line: Line; o: string } | 
   };
   return { line: { q: q.slice(0, 200), slot: s, bh: b, t: clamp(u.get('t'), 80, 0, 200), p: clamp(u.get('p'), 90, 1, 100), n: clamp(u.get('n'), 60, 1, 300) }, o };
 }
+
+// ---- a line kept in the ledger ----
+// One memo per line, in a transaction that also names LINES, an address nobody holds a key for.
+// Listing that address gives every kept line back in one request.
+
+export const LINES = 'DPYWBhGkTcYaxtKM7FRaHkuoJKtCHzMtxgVFGjUKeWnH'; // base58 of sha256("farwel-415:lines")
+export const LINE_TAG = `${TAG}:L:`;
+
+export function lineMemo(l: Line, o: string): string {
+  return LINE_TAG + JSON.stringify({ q: l.q, s: l.slot, b: l.bh, t: l.t, p: l.p, n: l.n, o });
+}
+
+export function readLineMemo(memo: string): { line: Line; o: string } | null {
+  const at = memo.indexOf(LINE_TAG);
+  if (at < 0) return null;
+  try {
+    const j = JSON.parse(memo.slice(at + LINE_TAG.length));
+    const int = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
+    if (typeof j.q !== 'string' || !j.q || j.q.length > 200) return null;
+    if (typeof j.b !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(j.b)) return null;
+    if (typeof j.o !== 'string' || !/^[0-9a-f]{16}$/.test(j.o)) return null;
+    if (!int(j.s, 1, 2 ** 40) || !int(j.t, 0, 200) || !int(j.p, 1, 100) || !int(j.n, 1, 120)) return null;
+    return { line: { q: j.q, slot: j.s, bh: j.b, t: j.t, p: j.p, n: j.n }, o: j.o };
+  } catch { return null; }
+}

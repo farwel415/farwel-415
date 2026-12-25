@@ -8,8 +8,8 @@ type Step = { title: string; state: 'done' | 'here' | 'next'; items: [string, bo
 const steps: Step[] = [
   { title: 'Groundwork', state: 'done', items: [['Whole-number engine', true], ['FWL1 file format', true], ['Sealing tool', true], ['Reader and proof links', true]] },
   { title: '1. Sealing Farwel 415', state: 'done', items: [['Fingerprint fixed', true], ['Mainnet dry run', true], ['Seal 415 pieces', true], ['Site reads from chain', true], ['Take and test a copy', true]] },
-  { title: '2. Source made public', state: 'here', items: [['Engine source', false], ['Sealing tool', false], ['Terminal reader', false]] },
-  { title: '3. Lines that stay', state: 'next', items: [['Seal a line from your wallet', false], ['Public feed of lines', false], ['Rerun any of them', false]] },
+  { title: '2. Source made public', state: 'done', items: [['Engine source', true], ['Sealing tool', true], ['Terminal reader', true]] },
+  { title: '3. Lines that stay', state: 'here', items: [['Seal a line from your wallet', true], ['Public feed of lines', true], ['Rerun any of them', true], ['A page for each line', false]] },
   { title: '4. Larger models', state: 'next', items: [['Farwel 15', false], ['Farwel 42', false], ['Farwel 110', false], ['Faster engine', false]] },
   { title: '5. A library for all', state: 'next', items: [['Anyone seals a model', false], ['Each model gets its page', false], ['Holders choose the next one', false]] },
 ];

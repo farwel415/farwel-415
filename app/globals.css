@@ -336,3 +336,9 @@ a.door:hover .doorhead svg { transform: translateX(6px); color: var(--amber); }
 .copyres.yes { border-color: #8fd6a8; } .copyres.yes b { color: #a9e6bd; }
 .copyres.no { border-color: #e58a7a; } .copyres.no b { color: #f0a597; }
 @media (max-width: 720px) { .copies { grid-template-columns: 1fr; } }
+
+/* a line kept in the ledger */
+.kept { color: var(--soft); }
+.kept a { color: var(--text); }
+.kepterr { display: block; flex-basis: 100%; color: var(--mute); font-size: 13.5px; margin-top: 4px; }
+.copy:disabled { opacity: .6; cursor: default; }
