@@ -43,7 +43,7 @@ cd farwel-415
 npm run read
 ```
 
-`npm run read` asks a public node for every transaction of the library address, keeps only the records signed by that address, checks each piece against the spine, and writes `farwel-415.fwl` only if its fingerprint matches. Use `--rpc <url>` for your own node; a public node limits requests, so a full read takes a few minutes.
+`npm run read` asks a public node for the records of the library address, checks the spine against the manifest and each piece against the spine, and writes `farwel-415.fwl` only if its fingerprint matches. It takes a few seconds. Use `--rpc <url>` for a node of your own.
 
 To run the whole test suite (format, refusal of a tampered piece, determinism):
 

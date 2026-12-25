@@ -57,7 +57,10 @@ async function mirror() {
 
 async function chain() {
   const lib = await (await fetch('/api/library')).json();
-  const sigs: { s: string; slot: number }[] = lib.sigs ?? [];
+  const sigs: { s: string; slot: number; m?: string }[] = lib.sigs ?? [];
+  // The node returns each record's text with the list, so one request carries the whole library.
+  // Nothing is taken on trust: every piece is still checked against the spine, and the file against the fingerprint.
+  const inList = sigs.filter((x) => x.m).length >= manifest.memos;
   set({ address: lib.address, cluster: lib.cluster, sealedMemos: sigs.length });
   if (lib.error && !sigs.length) { set({ chain: 'error' }); return; }
   if (!sigs.length) { set({ chain: 'unsealed' }); return; }
@@ -82,15 +85,16 @@ async function chain() {
     pieces[w.i] = { sig: w.sig, slot: w.slot };
   };
 
-  const groups: { s: string; slot: number }[][] = [];
+  const groups: { s: string; slot: number; m?: string }[][] = [];
   for (let i = 0; i < sigs.length; i += 12) groups.push(sigs.slice(i, i + 12));
   let gi = 0;
   const worker = async () => {
     for (;;) {
       const g = groups[gi++];
       if (!g) return;
-      let memos: (string | null)[] = [];
-      for (let a = 0; a < 7; a++) {
+      let memos: (string | null)[] = g.map((x) => x.m ?? null);
+      if (inList) await sleep(30);
+      else for (let a = 0; a < 7; a++) {
         try {
           const j = await (await fetch('/api/pieces?v=2&s=' + g.map((x) => x.s).join(','))).json();
           memos = j.memos ?? [];

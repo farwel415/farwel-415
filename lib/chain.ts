@@ -42,7 +42,8 @@ export async function rpc<T = any>(method: string, params: unknown[]): Promise<T
   throw new Error('rpc ' + method + ': ' + last);
 }
 
-export type Sig = { s: string; slot: number; t: number | null };
+// m: the record's text, which the node returns with the list itself
+export type Sig = { s: string; slot: number; t: number | null; m?: string };
 
 let sigCache: { at: number; list: Sig[] } | null = null;
 
@@ -52,7 +53,7 @@ async function freshSignatures(): Promise<Sig[]> {
   let before: string | undefined;
   for (let page = 0; page < 60; page++) {
     const r = await rpc<any[]>('getSignaturesForAddress', [LIBRARY, { limit: 1000, before, commitment: 'confirmed' }]);
-    for (const x of r) if (!x.err) out.push({ s: x.signature, slot: x.slot, t: x.blockTime ?? null });
+    for (const x of r) if (!x.err) out.push({ s: x.signature, slot: x.slot, t: x.blockTime ?? null, ...(typeof x.memo === 'string' ? { m: x.memo.replace(/^\[\d+\] /, '') } : {}) });
     if (r.length < 1000) break;
     before = r[r.length - 1].signature;
   }
@@ -65,7 +66,7 @@ const keptSignatures = unstable_cache(async () => {
   const l = await freshSignatures();
   if (l.length < manifest.memos) throw new Error('short');
   return l;
-}, ['farwel-sigs-2', LIBRARY], { revalidate: 600 });
+}, ['farwel-sigs-3', LIBRARY], { revalidate: 600 });
 
 export async function signatures(): Promise<Sig[]> {
   if (sigCache && Date.now() - sigCache.at < 20000 && sigCache.list.length) return sigCache.list;

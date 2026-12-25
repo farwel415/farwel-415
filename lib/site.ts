@@ -5,3 +5,5 @@ export const fmt = (n: number) => n.toLocaleString('en-US');
 export const short = (s: string, a = 4, b = 4) => (s.length > a + b + 1 ? s.slice(0, a) + '…' + s.slice(-b) : s);
 export const explorerTx = (sig: string, cluster: string) => `https://solscan.io/tx/${sig}${cluster === 'devnet' ? '?cluster=devnet' : ''}`;
 export const explorerAddr = (a: string, cluster: string) => `https://solscan.io/account/${a}${cluster === 'devnet' ? '?cluster=devnet' : ''}`;
+
+export const GITHUB_URL = process.env.NEXT_PUBLIC_GITHUB_URL ?? 'https://github.com/farwel415/farwel-415';

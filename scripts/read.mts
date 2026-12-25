@@ -1,5 +1,5 @@
 // Terminal reader: rebuilds the model file from the ledger alone and checks it.
-//   node --experimental-strip-types scripts/read.mts [--rpc <url>] [--out farwel-415.fwl]
+//   node --experimental-strip-types scripts/read.mts [--rpc <url>] [--out farwel-415.fwl] [--full]
 // It trusts nothing but lib/manifest.json (the fingerprint). Every piece is checked against the spine,
 // the spine against the manifest, and the rebuilt file against the fingerprint.
 import { writeFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import library from '../lib/library.json' with { type: 'json' };
 const arg = (k: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : undefined; };
 const RPC = arg('rpc') ?? process.env.SOLANA_RPC ?? 'https://api.mainnet-beta.solana.com';
 const out = arg('out') ?? 'farwel-415.fwl';
+const full = process.argv.includes('--full'); // also fetch each transaction that came without its text (slow on a public node)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function rpc(method: string, params: unknown[]): Promise<any> {
@@ -23,10 +24,10 @@ async function rpc(method: string, params: unknown[]): Promise<any> {
   }
 }
 
-const sigs: string[] = [];
+const sigs: { s: string; memo: string | null }[] = [];
 for (let before: string | undefined; ;) {
   const page = await rpc('getSignaturesForAddress', [library.address, { limit: 1000, before }]);
-  for (const x of page) if (!x.err) sigs.push(x.signature);
+  for (const x of page) if (!x.err) sigs.push({ s: x.signature, memo: typeof x.memo === 'string' ? x.memo.replace(/^\[\d+\] /, '') : null });
   if (page.length < 1000) break;
   before = page[page.length - 1].signature;
 }
@@ -37,16 +38,19 @@ const file = new Uint8Array(manifest.b), have = new Uint8Array(manifest.p);
 const spineParts: Uint8Array[] = [], waiting: { i: number; bytes: Uint8Array }[] = [];
 let manifestOk = false, read = 0, refused = 0;
 for (let n = 0; n < sigs.length; n++) {
-  const tx = await rpc('getTransaction', [sigs[n], { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
-  const keys = tx?.transaction?.message?.accountKeys;
-  if (!tx || tx.meta?.err || keys?.[0]?.pubkey !== library.address || !keys[0].signer) continue;
-  const ix = tx.transaction.message.instructions.find((i: any) => i.programId === MEMO_PROGRAM && typeof i.parsed === 'string');
-  const p = ix ? parseMemo(ix.parsed) : null;
+  // The node already returns each record's text with the list. Who wrote a record does not matter:
+  // a piece is accepted only if the spine holds its hash, and the spine only if the manifest holds its hash.
+  let text = sigs[n].memo;
+  if (text == null && full) {
+    const tx = await rpc('getTransaction', [sigs[n].s, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+    const ix = tx?.transaction?.message?.instructions?.find((i: any) => i.programId === MEMO_PROGRAM && typeof i.parsed === 'string');
+    text = ix ? ix.parsed : null;
+  }
+  const p = text ? parseMemo(text) : null;
   if (!p) continue;
   if (p.k === 'M') manifestOk ||= p.manifest.h === manifest.h && p.manifest.s === manifest.s;
   else if (p.k === 'S') spineParts[p.i] = unb64(p.data);
   else waiting.push({ i: p.i, bytes: unb64(p.data) });
-  if (n % 25 === 0) process.stdout.write(`\rread ${n + 1} / ${sigs.length}`);
 }
 const spine = new Uint8Array(manifest.p * 32);
 { let o = 0; for (const c of spineParts) { if (!c) break; spine.set(c.subarray(0, Math.min(c.length, spine.length - o)), o); o += c.length; } }

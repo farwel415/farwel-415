@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Mark from './Mark';
-import { X_URL } from '@/lib/site';
+import { X_URL, GITHUB_URL } from '@/lib/site';
 
 const explore = [['/', 'Letter'], ['/library', 'Library'], ['/roadmap', 'Roadmap'], ['/proof', 'Verify'], ['/builders', 'Builders'], ['/builders/docs', 'Documentation']];
 const records = [['/library', 'Fingerprint'], ['/proof', 'Replay a line'], ['/proof#try', 'Write a line']];
@@ -22,6 +22,7 @@ export default function Footer() {
           <b>Pages</b>
           {explore.map(([h, l]) => <Link key={h} href={h}>{l}</Link>)}
           {X_URL && <a href={X_URL} target="_blank" rel="noreferrer">Farwel on X</a>}
+          {GITHUB_URL && <a href={GITHUB_URL} target="_blank" rel="noreferrer">Source on GitHub</a>}
         </nav>
         <nav aria-label="Records">
           <b>Records</b>

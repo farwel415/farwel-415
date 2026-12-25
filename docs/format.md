@@ -31,7 +31,7 @@ Manifest fields:
 
 A reader holds one thing in advance: the fingerprint `h` and the spine hash `s`.
 
-1. Only records signed and paid for by the library address count. Anything else sent to that address is ignored.
+1. Records are collected from the library address. Who wrote a record does not need to be trusted: steps 2 to 4 refuse anything that was not committed to by the fingerprint.
 2. The spine chunks are joined and hashed. If the result is not `s`, the read stops.
 3. A piece is accepted only if its leaf equals the spine entry at its index. Otherwise it is refused and counted.
 4. When every piece is in place, the file is hashed. It is used only if the result is `h`.
