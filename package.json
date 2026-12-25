@@ -1,0 +1,31 @@
+{
+  "name": "farwel-415",
+  "version": "4.15.0",
+  "type": "module",
+  "description": "Farwel 415: an open model sealed into a public ledger in 415 pieces, run on whole numbers in the browser, replayable token by token.",
+  "scripts": {
+    "dev": "next dev -p 3710",
+    "build": "next build",
+    "start": "next start -p 3710",
+    "typecheck": "tsc --noEmit",
+    "quantize": "node --experimental-strip-types scripts/quantize.mts",
+    "seal": "node --experimental-strip-types scripts/seal.mts",
+    "test": "node --experimental-strip-types scripts/test.mts",
+    "read": "node --experimental-strip-types scripts/read.mts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.4",
+    "next": "^15.5.26",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.4",
+    "@types/react": "^19.1.9",
+    "@types/react-dom": "^19.1.7",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.8.3"
+  },
+  "license": "MIT"
+}
