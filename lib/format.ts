@@ -133,3 +133,21 @@ export function readLineMemo(memo: string): { line: Line; o: string } | null {
     return { line: { q: j.q, slot: j.s, bh: j.b, t: j.t, p: j.p, n: j.n }, o: j.o };
   } catch { return null; }
 }
+
+// ---- a holder's ballot ----
+// One memo per ballot, in a transaction that also names VOTES, an address nobody holds a key for.
+// The wallet that signed it is the voter; its weight is the token balance it holds when the count is read.
+
+export const VOTES = 'BdHeCfaVGipRuCby78aQ1rxHF1zXbmAzoy9tjQrDWboq'; // base58 of sha256("farwel-415:votes")
+export const VOTE_TAG = `${TAG}:V:`;
+export const CHOICES = ['15', '42', '110'] as const;
+export type Choice = (typeof CHOICES)[number];
+
+export const voteMemo = (m: Choice): string => VOTE_TAG + m;
+
+export function readVoteMemo(memo: string): Choice | null {
+  const at = memo.indexOf(VOTE_TAG);
+  if (at < 0) return null;
+  const m = memo.slice(at + VOTE_TAG.length).trim();
+  return (CHOICES as readonly string[]).includes(m) ? (m as Choice) : null;
+}

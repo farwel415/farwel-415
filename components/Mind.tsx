@@ -46,7 +46,7 @@ function build(checked: number, address: string, cluster: string): { nodes: Node
     { id: 'you', label: 'Your browser', kind: 'here', pos: [-1.3, -2.6, -0.7], r: 0.17, kicker: 'Here today', lede: 'Your browser takes the pieces, checks each against the spine and the whole against the fingerprint, then runs the model.', rows: [['Checked so far', `${fmt(checked)} of ${fmt(manifest.p)}`]] },
     { id: 'maker', label: 'Andrej Karpathy', kind: 'here', pos: [2.2, 2.9, -3.4], r: 0.16, kicker: 'Maker', lede: 'The story models come from his tinyllamas release, under the MIT licence.' },
     { id: 'tiny', label: 'TinyStories', kind: 'here', pos: [3.7, 3.6, -3.9], r: 0.13, kicker: 'Dataset, 2023', lede: 'Short stories in the words a small child knows, by Ronen Eldan and Yuanzhi Li. It is what these models learned from.' },
-    { id: 'token', label: '$FARWEL', kind: CA ? 'here' : 'next', pos: [2.3, 2.2, -0.7], r: 0.16, kicker: 'The token', lede: CA ? 'The token of the project.' : 'The token of the project. Its address appears here when it is live.', rows: CA ? [['Address', short(CA, 6, 6)]] : undefined },
+    { id: 'token', label: '$F415', kind: CA ? 'here' : 'next', pos: [2.3, 2.2, -0.7], r: 0.16, kicker: 'The token', lede: CA ? 'The token of the project. Its fees pay for the sealing, and the wallets that hold it vote on the model sealed next.' : 'The token of the project. Its address appears here when it is live.', rows: CA ? [['Address', short(CA, 6, 6)]] : undefined },
   ];
   const edges: Edge[] = [
     { a: 'farwel', b: 'm415', ab: 'holds', ba: 'is held by' },

@@ -40,7 +40,7 @@ export default function Home() {
         <p>Each line also needs a little chance, so we borrow it from the chain: the seed is the hash of a finalized block. That makes every line a thing you can replay. Open its link, let your browser run the model again, and watch each token land in the same place.</p>
 
         <h2><KeyMark size={24} />Room to grow</h2>
-        <p>Farwel 415 will be outgrown, and that is the plan. Larger open models go onto the same shelf with the same tool, and the small ones stay where they are. Fees from the token pay for the sealing. The shelf only gets longer.</p>
+        <p>Farwel 415 will be outgrown, and that is the plan. Larger open models go onto the same shelf with the same tool, and the small ones stay where they are. Fees from the token pay for the sealing, and the wallets that hold it <Link href="/vote">vote on which model comes next</Link>. The shelf only gets longer.</p>
         <p>Further out, the hard part: running more of the thinking on the chain itself, a layer at a time. A model of real size cannot do that today and we will not pretend otherwise. Whole numbers are how we get ready for it.</p>
         <p>The training is not ours. Farwel began as stories260K, which Andrej Karpathy made and gave away under the MIT licence. We turned it into whole numbers and gave it somewhere to stay.</p>
         <p className="sign">F.</p>

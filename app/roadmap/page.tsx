@@ -11,14 +11,14 @@ const steps: Step[] = [
   { title: '2. Source made public', state: 'done', items: [['Engine source', true], ['Sealing tool', true], ['Terminal reader', true]] },
   { title: '3. Lines that stay', state: 'here', items: [['Seal a line from your wallet', true], ['Public feed of lines', true], ['Rerun any of them', true], ['A page for each line', false]] },
   { title: '4. Larger models', state: 'next', items: [['Farwel 15', false], ['Farwel 42', false], ['Farwel 110', false], ['Faster engine', false]] },
-  { title: '5. A library for all', state: 'next', items: [['Anyone seals a model', false], ['Each model gets its page', false], ['Holders choose the next one', false]] },
+  { title: '5. A library for all', state: 'next', items: [['Anyone seals a model', false], ['Each model gets its page', false], ['Holders choose the next one', true]] },
 ];
 
 export default function Roadmap() {
   return (
     <div className="page">
       <h1>Where this goes</h1>
-      <p className="lede">The figure marks the step in progress. Last revised December 25, 2026.</p>
+      <p className="lede">The figure marks the step in progress. Last revised December 26, 2026.</p>
       <div className="roadwrap"><div className="roadin">
       <Road states={steps.map((s) => s.state)} label="Six plinths in relief, one for each step of the road. Done steps are green, the porcelain figure stands on the orange one where we are now, and the steps ahead are violet." />
       <div className="road">

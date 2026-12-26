@@ -342,3 +342,29 @@ a.door:hover .doorhead svg { transform: translateX(6px); color: var(--amber); }
 .kept a { color: var(--text); }
 .kepterr { display: block; flex-basis: 100%; color: var(--mute); font-size: 13.5px; margin-top: 4px; }
 .copy:disabled { opacity: .6; cursor: default; }
+
+/* ---- the holders' ballot ---- */
+.ballot { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; margin-top: 40px; }
+.choice { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; background: linear-gradient(180deg, rgba(214, 222, 255, .035), rgba(214, 222, 255, .01)); transition: border-color .25s; }
+.choice.mine { border-color: rgba(242, 178, 92, .55); }
+.chead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.choice h3 { display: flex; align-items: center; gap: 8px; font-size: 21px; }
+.chead .mono { color: var(--amber2); font-size: 15px; }
+.cbar { height: 6px; border-radius: 6px; background: rgba(214, 222, 255, .08); margin: 16px 0 16px; overflow: hidden; }
+.cbar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #b9822a, #f0cf85); transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+.choice p { color: var(--soft); font-size: 15.5px; margin: 0 0 16px; min-height: 3.2em; }
+.choice dl { margin: 0 0 20px; border-top: 1px solid var(--line); }
+.choice dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.choice dt { color: var(--mute); }
+.choice dd { margin: 0; }
+.cgo { margin-top: auto; border: 1px solid var(--line2); background: none; border-radius: 999px; padding: 11px 18px; font-size: 15px; transition: border-color .2s, background .2s; }
+.cgo:hover:not(:disabled) { border-color: var(--amber); background: rgba(242, 178, 92, .07); }
+.cgo:disabled { opacity: .6; cursor: default; }
+.choice.mine .cgo { border-color: rgba(242, 178, 92, .55); color: var(--amber2); }
+.yours { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; color: var(--soft); font-size: 15.5px; align-items: flex-start; }
+.yours b { color: var(--text); font-weight: 500; }
+.sec h2 { display: flex; align-items: center; gap: 8px; }
+.rules { list-style: none; padding: 0; margin: 18px 0 0; max-width: 720px; }
+.rules li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; }
+.rules li b { color: var(--text); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .cbar i { transition: none; } }

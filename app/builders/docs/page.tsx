@@ -78,6 +78,14 @@ leaf(i) = sha256( u32le(i) || piece bytes )`}</pre>
         <li>Listing that address returns every kept line. The site writes each one again in your tab and shows only those whose tokens match their receipt.</li>
         <li>A line seeded by a block newer than the one that carries it is ignored.</li>
       </ul>
+      <h2>Cast a ballot</h2>
+      <p>Wallets that hold the token choose the model sealed next. A ballot is one transaction that sends nothing to the votes address and carries the choice as a memo, signed by the wallet that votes.</p>
+      <pre>{`fwl1:V:15   fwl1:V:42   fwl1:V:110`}</pre>
+      <ul>
+        <li><b>Votes address</b> <span className="mono" style={{ wordBreak: 'break-all' }}>BdHeCfaVGipRuCby78aQ1rxHF1zXbmAzoy9tjQrDWboq</span>, the base58 of sha256("farwel-415:votes"). Nobody holds a key for it.</li>
+        <li>The voter is the wallet that signed and paid for the transaction. Only its newest ballot counts.</li>
+        <li>A ballot weighs what that wallet holds of the token when the count is read. To check a count, list the address, keep the newest ballot of each signer and add their balances.</li>
+      </ul>
       <h2>What to know before you rely on it</h2>
       <ul>
         <li>The pieces live in the <b>ledger</b>, not in account state. An onchain program cannot read them today; a client can. That is why sealing costs fees and no rent.</li>

@@ -55,3 +55,16 @@ fwl1:L:{"q":"<words given>","s":<slot>,"b":"<blockhash>","t":80,"p":90,"n":48,"o
 - Listing the lines address returns every kept line in one request. A reader writes each line again and shows only those whose tokens match `o`.
 - A line seeded by a slot newer than the transaction that carries it is ignored.
 - `scripts/line.mts` keeps the example lines the same way from a key file.
+
+## Ballots
+
+Wallets that hold the token choose the model sealed next. A ballot is one transaction with two instructions: a transfer of 0 lamports to the votes address, and a memo naming the choice, signed by the wallet that votes.
+
+```
+fwl1:V:15   fwl1:V:42   fwl1:V:110
+```
+
+- Votes address: `BdHeCfaVGipRuCby78aQ1rxHF1zXbmAzoy9tjQrDWboq`, the base58 of sha256("farwel-415:votes"). Nobody holds a key for it.
+- The voter is the wallet that signed and paid for the transaction. Only its newest ballot counts.
+- A ballot weighs what that wallet holds of the token when the count is read. Nothing is locked or spent.
+- To check a count: `node --experimental-strip-types scripts/ballot.mts count`
