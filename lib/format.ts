@@ -151,3 +151,26 @@ export function readVoteMemo(memo: string): Choice | null {
   const m = memo.slice(at + VOTE_TAG.length).trim();
   return (CHOICES as readonly string[]).includes(m) ? (m as Choice) : null;
 }
+
+// A kept line is public text. The model only ever saw children's stories, so words far from that stay off the page.
+export const OFF = /\b(n[i1]gg|f[a4]gg?ot|k[i1]ke|r[a4]pe|c[u\*]nt|porn|nazi|hitler|kill yourself|kys)\w*/i;
+
+export type KeptRecord = { line: Line; o: string; sig: string; at: number | null };
+
+// From the raw list of records at the lines address, newest first, to the lines worth showing.
+export function keptFrom(raw: { signature: string; slot: number; blockTime?: number | null; memo?: string | null; err?: unknown }[], max = 40): KeptRecord[] {
+  const seen = new Set<string>();
+  const list: KeptRecord[] = [];
+  for (const x of raw ?? []) {
+    if (x.err || typeof x.memo !== 'string') continue;
+    const r = readLineMemo(x.memo);
+    // a line cannot be seeded by a block newer than the one that carries it
+    if (!r || r.line.slot > x.slot || OFF.test(r.line.q)) continue;
+    const k = r.o + ':' + r.line.slot;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    list.push({ ...r, sig: x.signature, at: x.blockTime ?? null });
+    if (list.length >= max) break;
+  }
+  return list;
+}

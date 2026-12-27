@@ -1,5 +1,5 @@
 'use client';
-import { LINES, VOTES, MEMO_PROGRAM, lineMemo, voteMemo, type Line, type Choice } from './format';
+import { LINES, VOTES, MEMO_PROGRAM, lineMemo, voteMemo, keptFrom, type Line, type Choice, type KeptRecord } from './format';
 
 type Provider = { connect: () => Promise<unknown>; publicKey?: { toString(): string } | null; signAndSendTransaction: (tx: unknown) => Promise<{ signature: string } | string> };
 
@@ -39,3 +39,16 @@ async function record(to: string, memo: string): Promise<{ sig: string; who: str
 
 export const keepLine = (line: Line, o: string): Promise<string> => record(LINES, lineMemo(line, o)).then((r) => r.sig);
 export const castVote = (m: Choice) => record(VOTES, voteMemo(m));
+
+// The kept lines. The site's server is asked first; when it cannot reach a node, this tab reads the list from the chain itself.
+export async function keptLines(): Promise<KeptRecord[]> {
+  try {
+    const j = await (await fetch('/api/lines', { signal: AbortSignal.timeout(16000) })).json();
+    if (!j.error) return j.lines ?? [];
+  } catch { /* fall through to the chain */ }
+  const r = await fetch('https://api.mainnet-beta.solana.com', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(12000),
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getSignaturesForAddress', params: [LINES, { limit: 400 }] }),
+  });
+  return keptFrom((await r.json()).result ?? []);
+}

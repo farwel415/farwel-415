@@ -7,6 +7,7 @@ import { encode, generate, pieceBytes } from '@/lib/engine';
 import { seedFor, tokensHash, proofQuery, readProofQuery, type Line } from '@/lib/format';
 import { fmt, short, explorerTx } from '@/lib/site';
 import Keep from '@/components/Keep';
+import { keptLines } from '@/lib/keep';
 import Try from '@/components/Try';
 import manifest from '@/lib/manifest.json';
 import lines from '@/lib/lines.json';
@@ -93,7 +94,7 @@ export default function Proof() {
     let live = true;
     (async () => {
       let got: { line: Line; o: string; sig: string }[] = [];
-      try { got = (await (await fetch('/api/lines')).json()).lines ?? []; } catch { return; }
+      try { got = await keptLines(); } catch { return; }
       const out: Shown[] = [];
       const dec = new TextDecoder();
       for (const k of got.slice(0, 14)) {
@@ -182,7 +183,7 @@ export default function Proof() {
             <span>{toks.length} tokens</span>
             <span>receipt <span className="mono">{current.o}</span></span>
             <button className="copy" onClick={copy}>{copied ? 'Copied' : 'Copy the proof link'}</button>
-            {record ? <a className="copy" href={explorerTx(record, 'mainnet-beta')} target="_blank" rel="noreferrer">Kept in the ledger</a> : <Keep key={key} line={current.line} o={current.o} />}
+            {record ? <><a className="copy" href={explorerTx(record, 'mainnet-beta')} target="_blank" rel="noreferrer">Kept in the ledger</a><Link className="copy" href={'/line/' + record}>Its own page</Link></> : <Keep key={key} line={current.line} o={current.o} />}
           </div>
         </div>
         <div>
@@ -206,7 +207,7 @@ export default function Proof() {
 
       <section className="sec" id="try">
         <h2>Write a line</h2>
-        <p>Start a sentence. Farwel takes the newest finalized block as its seed, writes in this tab, and hands you a link that anyone can check. Sign it with your wallet and the line stays in the ledger, listed above for everyone.</p>
+        <p>Start a sentence. Farwel takes the newest finalized block as its seed, writes in this tab, and hands you a link that anyone can check. Sign it with your wallet and the line stays in the ledger, listed above for everyone, with a page of its own to share.</p>
         <div style={{ maxWidth: 640 }}><Try initial="The little well was" max={60} /></div>
       </section>
 

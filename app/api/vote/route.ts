@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { rpc } from '@/lib/chain';
+import { rpc, recordsAt } from '@/lib/chain';
 import { CA } from '@/lib/site';
 import { VOTES, MEMO_PROGRAM, CHOICES, readVoteMemo, type Choice } from '@/lib/format';
 
@@ -42,9 +42,9 @@ let held: { at: number; c: Count } | null = null;
 
 async function count(): Promise<Count> {
   if (held && Date.now() - held.at < 30000) return held.c;
-  const raw = await rpc<any[]>('getSignaturesForAddress', [VOTES, { limit: 600 }]);
+  const raw = await recordsAt(VOTES, 600);
   // newest first: the first ballot met for a wallet is the one that counts
-  const sigs = (raw ?? []).filter((x) => !x.err && typeof x.memo === 'string' && readVoteMemo(x.memo)).map((x) => x.signature as string);
+  const sigs = (raw ?? []).filter((x) => readVoteMemo(x.memo)).map((x) => x.signature as string);
   const read = await pool(sigs, 4, (s) => signerKept(s).catch(() => null));
   const ballots: Count['ballots'] = {};
   read.forEach((b, i) => { if (b && !ballots[b.who]) ballots[b.who] = { m: b.m, sig: sigs[i] }; });

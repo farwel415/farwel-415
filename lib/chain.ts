@@ -15,17 +15,18 @@ const RPCS: string[] = [
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function rpc<T = any>(method: string, params: unknown[]): Promise<T> {
+// ms: how long one node may take. History lists are slow on public nodes, so they are given more.
+export async function rpc<T = any>(method: string, params: unknown[], ms = 4000): Promise<T> {
   let last = '';
   let empty: { v: T } | null = null;
   const asked = new Set<string>();
   const t0 = Date.now();
   // never longer than about twelve seconds in all, so a route always answers inside its own limit
-  for (let a = 0; a < 7 && Date.now() - t0 < 9000; a++) {
+  for (let a = 0; a < 7 && Date.now() - t0 < Math.max(9000, ms + 2500); a++) {
     const RPC = RPCS[a % RPCS.length];
     try {
       const r = await fetch(RPC, {
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(ms),
         method: 'POST', headers: { 'content-type': 'application/json' }, cache: 'no-store',
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       });
@@ -52,7 +53,7 @@ async function freshSignatures(): Promise<Sig[]> {
   const out: Sig[] = [];
   let before: string | undefined;
   for (let page = 0; page < 60; page++) {
-    const r = await rpc<any[]>('getSignaturesForAddress', [LIBRARY, { limit: 1000, before, commitment: 'confirmed' }]);
+    const r = await rpc<any[]>('getSignaturesForAddress', [LIBRARY, { limit: 1000, before, commitment: 'confirmed' }], 8000);
     for (const x of r) if (!x.err) out.push({ s: x.signature, slot: x.slot, t: x.blockTime ?? null, ...(typeof x.memo === 'string' ? { m: x.memo.replace(/^\[\d+\] /, '') } : {}) });
     if (r.length < 1000) break;
     before = r[r.length - 1].signature;
@@ -103,4 +104,40 @@ export async function blockAt(slot: number): Promise<{ slot: number; blockhash: 
 // A failed read throws and is therefore never kept.
 export function memoKept(sig: string): Promise<string | null> {
   return unstable_cache(async () => ({ m: await memoOf(sig) }), ['farwel-memo-2', sig], { revalidate: false })().then((x) => x.m);
+}
+
+// ---- one kept line, by the signature of the transaction that carries it ----
+import { LINES, readLineMemo, type Line } from './format';
+
+export { OFF } from './format';
+import { OFF } from './format';
+
+export type KeptLine = { line: Line; o: string; sig: string; at: number | null; by: string };
+
+// null when the transaction is not a kept line; throws when the node does not know it yet
+async function lineOf(sig: string): Promise<KeptLine | null> {
+  const tx = await rpc<any>('getTransaction', [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+  if (!tx) throw new Error('transaction not found');
+  if (tx.meta?.err) return null;
+  const keys: any[] = tx.transaction.message.accountKeys ?? [];
+  if (!keys[0]?.signer || !keys.some((k) => k.pubkey === LINES)) return null;
+  for (const ix of tx.transaction.message.instructions) {
+    if (ix.programId !== MEMO_PROGRAM || typeof ix.parsed !== 'string') continue;
+    const r = readLineMemo(ix.parsed);
+    // a line cannot be seeded by a block newer than the one that carries it
+    if (r && r.line.slot <= tx.slot && !OFF.test(r.line.q)) return { ...r, sig, at: tx.blockTime ?? null, by: keys[0].pubkey };
+  }
+  return null;
+}
+export function lineKept(sig: string): Promise<KeptLine | null> {
+  return unstable_cache(async () => ({ v: await lineOf(sig) }), ['farwel-line-1', sig], { revalidate: false })().then((x) => x.v);
+}
+
+// The list of records at a keyless address. The last good list is kept across every server instance,
+// so a slow node shows a list a few minutes old instead of none.
+export function recordsAt(addr: string, limit: number): Promise<any[]> {
+  return unstable_cache(async () => {
+    const r = await rpc<any[]>('getSignaturesForAddress', [addr, { limit }], 8000);
+    return (r ?? []).filter((x) => !x.err && typeof x.memo === 'string').map((x) => ({ signature: x.signature, slot: x.slot, blockTime: x.blockTime ?? null, memo: x.memo }));
+  }, ['farwel-records-1', addr, String(limit)], { revalidate: 30 })();
 }
